@@ -6,7 +6,8 @@ import { asyncHandler } from '../middleware/errorHandler';
 import { scrapeUrl } from '../core/scraper';
 import { getAllConfig } from '../core/config';
 
-const uploadDir = path.resolve('data/uploads');
+import { SystemUtils } from '../core/system';
+const uploadDir = SystemUtils.getStoragePath('data/uploads');
 
 export class SettingsController {
     getSettings = asyncHandler(async (req: Request, res: Response) => {

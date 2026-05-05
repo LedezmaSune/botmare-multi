@@ -1,4 +1,5 @@
 import { DateTime } from 'luxon';
+import { SystemUtils } from '../../core/system';
 import { WhatsAppService } from '../../services/whatsapp.service';
 import { ReminderService } from '../../services/reminder.service';
 import { db } from '../../core/memory'; // Still needed for raw queries for now, or we could move this to ReminderService
@@ -168,7 +169,7 @@ export class Scheduler {
         try {
             const fs = require('fs');
             const path = require('path');
-            const uploadDir = path.resolve('data/uploads');
+            const uploadDir = SystemUtils.getStoragePath('data/uploads');
             if (!fs.existsSync(uploadDir)) return;
             
             const files = fs.readdirSync(uploadDir);

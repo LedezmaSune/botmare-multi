@@ -6,6 +6,7 @@ import makeWASocket, {
     AnyMessageContent
 } from '@whiskeysockets/baileys';
 import { useSQLiteAuthState } from './sqlite-auth';
+import { SystemUtils } from '../core/system';
 import path from 'path';
 import pino from 'pino';
 import { Server } from 'socket.io';
@@ -40,7 +41,8 @@ export class WhatsAppClient {
         this.isInitializing = true;
 
         try {
-            const { state, saveCreds } = await useSQLiteAuthState(path.join('data', 'whatsapp_auth.db'));
+            const sessionName = process.env.SESSION_NAME || 'default';
+            const { state, saveCreds } = await useSQLiteAuthState(SystemUtils.getStoragePath(path.join('instances', sessionName, 'whatsapp_auth.db')));
             const { version } = await fetchLatestBaileysVersion();
 
             this.socket = makeWASocket({

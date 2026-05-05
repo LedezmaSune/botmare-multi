@@ -1,21 +1,22 @@
 {
-  "name": "wamasivos",
+  "name": "wamasivos-multi-bot",
   "version": "1.0.0",
-  "main": "index.js",
+  "main": "manager-api/index.js",
   "scripts": {
-    "dev": "concurrently -n \"BACKEND,FRONTEND\" -c \"bgBlue.bold,bgMagenta.bold\" \"npm run dev --prefix backend\" \"npm run dev --prefix frontend\"",
-    "install-all": "npm install && npm install --prefix backend && npm install --prefix frontend",
-    "build:exe": "build_exe.bat",
+    "dev": "manager.bat",
+    "install-all": "npm install && npm install --prefix manager-api && npm install --prefix bot-engine && npm install --prefix dashboard",
+    "start": "pm2 start ecosystem.config.js",
+    "stop": "pm2 stop ecosystem.config.js",
+    "list": "pm2 list",
+    "logs": "pm2 logs",
+    "dev:manager": "nodemon manager-api/index.js",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "description": "",
   "devDependencies": {
-    "concurrently": "^9.2.1"
+    "concurrently": "^9.2.1",
+    "nodemon": "^3.1.0"
   },
   "dependencies": {
-    "next": "^16.2.4"
+    "pm2": "^5.4.0"
   }
 }

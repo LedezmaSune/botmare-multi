@@ -14,11 +14,13 @@
 !**/.env.example
 
 # WhatsApp Sessions & Data
-**/auth_info_baileys
-**/data/*.db
-**/data/*.db-journal
-**/data/*.db-shm
-**/data/*.db-wal
+**/auth_info_baileys/
+**/storage/instances/
+**/*.db
+**/*.db-journal
+**/*.db-shm
+**/*.db-wal
+**/tunnel.txt
 **/data/uploads/*
 **/backups/*
 *.zip

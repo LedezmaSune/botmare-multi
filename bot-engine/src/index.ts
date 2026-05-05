@@ -52,15 +52,16 @@ const waHandler = new WhatsAppEventHandler(io, waService);
 waClient.setHandler(waHandler);
 initTools(waService);
 
-// Routes Configuration
+// 5. Routes Configuration
 app.use('/api', createMainRouter(waClient));
 
-// Static Files & Proxy Logic
+// 6. Static Files & Dashboard Logic (Refactored for Express 5)
 const isPkg = (process as any).pkg;
 const frontendPath = isPkg 
-    ? path.join(path.dirname(process.execPath), 'frontend')
-    : path.join(__dirname, '../../frontend/out');
+    ? path.join(path.dirname(process.execPath), 'dashboard')
+    : path.join(__dirname, '../../dashboard/out');
 
+// En desarrollo, usamos el proxy hacia Next.js (Puerto 8000)
 if (process.env.NODE_ENV === 'development' && !isPkg) {
     app.use('/', createProxyMiddleware({
         target: 'http://localhost:8000',
@@ -69,15 +70,16 @@ if (process.env.NODE_ENV === 'development' && !isPkg) {
         pathFilter: (path: string) => !path.startsWith('/api') && !path.startsWith('/socket.io')
     }));
 } else {
+    // En producción, servimos los archivos estáticos
     app.use(express.static(frontendPath));
-    app.get('*', (req: any, res: any) => {
-        if (!req.path.startsWith('/api')) {
-            const indexPath = path.join(frontendPath, 'index.html');
-            if (fs.existsSync(indexPath)) {
-                res.sendFile(indexPath);
-            } else {
-                res.status(404).send('Dashboard files not found in: ' + frontendPath);
-            }
+    
+    // Catch-all route refactored to be compatible with Express 5
+    app.all(/^(?!\/api|\/socket\.io).+/, (req: any, res: any) => {
+        const indexPath = path.join(frontendPath, 'index.html');
+        if (fs.existsSync(indexPath)) {
+            res.sendFile(indexPath);
+        } else {
+            res.status(404).send('Dashboard files not found in: ' + frontendPath);
         }
     });
 }
@@ -105,7 +107,11 @@ async function bootstrap() {
         
         try {
             const tunnelUrl = await TunnelService.getInstance().start(Number(PORT));
-            if (tunnelUrl) console.log(`🌍 TUNEL: ${tunnelUrl}`);
+            if (tunnelUrl) {
+                console.log(`🌍 TUNEL: ${tunnelUrl}`);
+                // Save URL for Manager API visualization
+                fs.writeFileSync(SystemUtils.getStoragePath('tunnel.txt'), tunnelUrl);
+            }
         } catch (e) {
             console.error("[Tunnel] Error starting tunnel:", e);
         }

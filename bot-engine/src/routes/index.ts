@@ -29,7 +29,8 @@ import { createSystemRouter } from './system.routes';
 import { createTemplateRouter } from './template.routes';
 
 // Shared Multer Setup
-const uploadDir = path.resolve('data/uploads');
+import { SystemUtils } from '../core/system';
+const uploadDir = SystemUtils.getStoragePath('data/uploads');
 if (!fs.existsSync(uploadDir)) {
     fs.mkdirSync(uploadDir, { recursive: true });
 }

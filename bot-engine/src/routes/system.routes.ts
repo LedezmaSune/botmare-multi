@@ -1,11 +1,12 @@
 import { Router } from 'express';
 import { SystemController } from '../controllers/system.controller';
 import multer from 'multer';
-
 import fs from 'fs';
 import path from 'path';
+import { SystemUtils } from '../core/system';
 
-const uploadDir = path.resolve('backups/temp_uploads');
+const uploadDir = SystemUtils.getStoragePath('backups/temp_uploads');
+
 if (!fs.existsSync(uploadDir)) {
     fs.mkdirSync(uploadDir, { recursive: true });
 }
@@ -14,7 +15,9 @@ const storage = multer.diskStorage({
     destination: (req, file, cb) => cb(null, uploadDir),
     filename: (req, file, cb) => cb(null, `${Date.now()}-${file.originalname}`)
 });
+
 const upload = multer({ storage });
+
 export function createSystemRouter(controller: SystemController) {
     const router = Router();
     

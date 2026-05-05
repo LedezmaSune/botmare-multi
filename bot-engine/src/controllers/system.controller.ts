@@ -5,7 +5,8 @@ import { db, listReminders } from '../core/memory';
 import { asyncHandler } from '../middleware/errorHandler';
 import { UpdateService } from '../services/update.service';
 
-const uploadDir = path.resolve('data/uploads');
+import { SystemUtils } from '../core/system';
+const uploadDir = SystemUtils.getStoragePath('data/uploads');
 
 export class SystemController {
     private updateService = new UpdateService();

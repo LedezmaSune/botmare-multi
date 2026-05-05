@@ -1,8 +1,9 @@
 import Database from 'better-sqlite3';
 import path from 'path';
 import fs from 'fs';
+import { SystemUtils } from './system';
 
-const dbPath = path.resolve('data/database.db');
+const dbPath = SystemUtils.getStoragePath('data/database.db');
 const dbDir = path.dirname(dbPath);
 
 if (!fs.existsSync(dbDir)) {
@@ -58,7 +59,7 @@ db.exec(`
     );
 `);
 
-// Database Migrations (in case table already exists without columns)
+// Database Migrations
 try { db.exec('ALTER TABLE reminders ADD COLUMN mediaPath TEXT'); } catch (e) {}
 try { db.exec('ALTER TABLE reminders ADD COLUMN mediaType TEXT'); } catch (e) {}
 try { db.exec("ALTER TABLE reminders ADD COLUMN repeat TEXT DEFAULT 'none'"); } catch (e) {}
@@ -81,8 +82,6 @@ Object.entries(defaultSettings).forEach(([key, value]) => {
 export async function getSettings() {
     const rows = db.prepare('SELECT * FROM settings').all() as any[];
     const dbSettings = rows.reduce((acc, row) => ({ ...acc, [row.key]: row.value }), {});
-    
-    // Fallback a variables de entorno para llaves críticas si no están en la DB
     return {
         ...process.env,
         ...dbSettings
@@ -123,7 +122,6 @@ export async function clearHistory(userId: string) {
 export async function logAudit(userId: string, action: string, details: any) {
     const stmt = db.prepare('INSERT INTO audits (userId, action, details) VALUES (?, ?, ?)');
     stmt.run(userId, action, JSON.stringify(details));
-    console.log(`[Audit Logged] ${action} for user ${userId}`);
 }
 
 export async function createReminder(userId: string, chatId: string, text: string, time: string, mediaPath?: string, mediaType?: string, repeat: string = 'none', repeatInterval?: number, repeatUnit?: string, title?: string) {
@@ -148,7 +146,6 @@ export async function updateReminderStatus(id: number, status: 'pending' | 'proc
     return stmt.run(status, id);
 }
 
-// Templates API
 export async function listTemplates() {
     return db.prepare('SELECT * FROM templates ORDER BY name ASC').all();
 }

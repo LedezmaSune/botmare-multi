@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin One | BotMaRe Control Center</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #050505;
+            --card: rgba(20, 20, 25, 0.7);
+            --primary: #8b5cf6;
+            --secondary: #ec4899;
+            --accent: #06b6d4;
+            --text: #ffffff;
+            --text-dim: #9ca3af;
+            --border: rgba(255, 255, 255, 0.1);
+            --success: #10b981;
+            --danger: #ef4444;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            min-height: 100-screen;
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(139, 92, 246, 0.15) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(236, 72, 153, 0.1) 0%, transparent 40%);
+        }
+
+        /* --- LOGIN SCREEN --- */
+        #login-screen {
+            position: fixed;
+            inset: 0;
+            background: var(--bg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            transition: 0.5s;
+        }
+
+        .login-card {
+            background: var(--card);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border);
+            padding: 3rem;
+            border-radius: 2rem;
+            width: 100%;
+            max-width: 450px;
+            text-align: center;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        .login-card h1 {
+            font-size: 2.5rem;
+            font-weight: 900;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .login-card p {
+            color: var(--text-dim);
+            margin-bottom: 2rem;
+        }
+
+        input {
+            width: 100%;
+            background: rgba(0,0,0,0.3);
+            border: 1px solid var(--border);
+            padding: 1.2rem;
+            border-radius: 1rem;
+            color: white;
+            font-size: 1rem;
+            margin-bottom: 1.5rem;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(139, 92, 246, 0.2);
+        }
+
+        .btn-primary {
+            width: 100%;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            padding: 1.2rem;
+            border-radius: 1rem;
+            font-weight: 900;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px -5px rgba(139, 92, 246, 0.5);
+        }
+
+        /* --- DASHBOARD LAYOUT --- */
+        #main-app {
+            display: none;
+            padding: 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 3rem;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .brand-logo {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            border-radius: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            font-size: 1.5rem;
+        }
+
+        .brand-name h2 {
+            font-size: 1.8rem;
+            font-weight: 900;
+            letter-spacing: -1px;
+        }
+
+        .nav-tabs {
+            background: var(--card);
+            padding: 0.5rem;
+            border-radius: 1.2rem;
+            display: flex;
+            gap: 0.5rem;
+            border: 1px solid var(--border);
+        }
+
+        .tab {
+            padding: 0.8rem 1.5rem;
+            border-radius: 0.8rem;
+            cursor: pointer;
+            font-weight: 700;
+            color: var(--text-dim);
+            transition: 0.3s;
+        }
+
+        .tab.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        /* --- STATS GRID --- */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+
+        .stat-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            padding: 2rem;
+            border-radius: 2rem;
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 1.2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            background: rgba(255,255,255,0.05);
+        }
+
+        .stat-info h4 {
+            color: var(--text-dim);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .stat-info span {
+            font-size: 2rem;
+            font-weight: 900;
+        }
+
+        /* --- BOTS GRID --- */
+        .bots-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+            gap: 2rem;
+        }
+
+        .bot-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 2.5rem;
+            padding: 2rem;
+            position: relative;
+            overflow: hidden;
+            transition: 0.3s;
+        }
+
+        .bot-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 4px; height: 100%;
+            background: var(--primary);
+            opacity: 0;
+            transition: 0.3s;
+        }
+
+        .bot-card:hover {
+            border-color: rgba(139, 92, 246, 0.4);
+            transform: translateY(-5px);
+        }
+
+        .bot-card:hover::before {
+            opacity: 1;
+        }
+
+        .bot-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .bot-status {
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            font-size: 0.7rem;
+            font-weight: 900;
+            text-transform: uppercase;
+        }
+
+        .status-online { background: rgba(16, 185, 129, 0.15); color: var(--success); }
+        .status-offline { background: rgba(239, 68, 68, 0.15); color: var(--danger); }
+
+        .bot-metrics {
+            display: flex;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .metric {
+            flex: 1;
+        }
+
+        .metric-label {
+            font-size: 0.75rem;
+            color: var(--text-dim);
+            margin-bottom: 0.5rem;
+        }
+
+        .metric-bar {
+            height: 8px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .metric-fill {
+            height: 100%;
+            background: var(--primary);
+            transition: 1s ease-in-out;
+        }
+
+        .bot-actions {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .btn-action {
+            flex: 1;
+            padding: 1rem;
+            border-radius: 1rem;
+            border: 1px solid var(--border);
+            background: rgba(255,255,255,0.05);
+            color: white;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.3s;
+            font-size: 0.8rem;
+        }
+
+        .btn-action:hover {
+            background: var(--primary);
+            border-color: var(--primary);
+        }
+
+        .btn-tunnel {
+            background: rgba(6, 182, 212, 0.15);
+            color: var(--accent);
+            border-color: rgba(6, 182, 212, 0.3);
+        }
+
+        .btn-tunnel:hover {
+            background: var(--accent);
+            color: white;
+        }
+
+        /* --- USERS TABLE --- */
+        .content-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 2rem;
+            padding: 2.5rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            text-align: left;
+            color: var(--text-dim);
+            padding: 1rem;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+        }
+
+        td {
+            padding: 1.5rem 1rem;
+            border-top: 1px solid var(--border);
+        }
+
+        .role-badge {
+            padding: 0.4rem 0.8rem;
+            background: rgba(255,255,255,0.05);
+            border-radius: 0.5rem;
+            font-size: 0.7rem;
+            font-weight: 700;
+        }
+
+        /* --- ANIMATIONS --- */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .bot-card { animation: fadeIn 0.5s ease forwards; }
+
+    </style>
+</head>
+<body>
+
+    <!-- PANTALLA DE LOGIN -->
+    <div id="login-screen">
+        <div class="login-card">
+            <h1>ADMIN ONE</h1>
+            <p>Acceso restringido al Sistema Central</p>
+            <form id="login-form">
+                <input type="password" id="master-key" placeholder="Introduce la Master Key" required>
+                <button type="submit" class="btn-primary">INICIAR SESIÓN</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- PANEL PRINCIPAL -->
+    <div id="main-app">
+        <header>
+            <div class="brand">
+                <div class="brand-logo">A1</div>
+                <div class="brand-name">
+                    <h2>ADMIN ONE</h2>
+                    <p style="font-size: 0.7rem; color: var(--accent); font-weight: 900; text-transform: uppercase;">Central Command</p>
+                </div>
+            </div>
+
+            <div class="nav-tabs">
+                <div class="tab active" onclick="switchTab('bots')">ESCUADRÓN</div>
+                <div class="tab" onclick="switchTab('users')">BÓVEDA</div>
+            </div>
+
+            <button class="btn-action" style="padding: 0.8rem 1.5rem;" onclick="logout()">LOGOUT</button>
+        </header>
+
+        <!-- PESTAÑA BOTS -->
+        <div id="tab-bots">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon" style="color: var(--accent);">🤖</div>
+                    <div class="stat-info">
+                        <h4>Total Bots</h4>
+                        <span id="stat-total-bots">0</span>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon" style="color: var(--success);">⚡</div>
+                    <div class="stat-info">
+                        <h4>Online</h4>
+                        <span id="stat-online-bots">0</span>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon" style="color: var(--primary);">💾</div>
+                    <div class="stat-info">
+                        <h4>Total RAM</h4>
+                        <span id="stat-total-ram">0 MB</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bots-grid" id="bots-container">
+                <!-- Los bots se cargarán aquí -->
+            </div>
+        </div>
+
+        <!-- PESTAÑA USUARIOS -->
+        <div id="tab-users" style="display: none;">
+            <div class="content-card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+                    <h3 style="font-size: 1.5rem; font-weight: 900;">Usuarios del Sistema</h3>
+                    <button class="btn-primary" style="width: auto; padding: 0.8rem 2rem;" onclick="alert('Funcionalidad próximamente...')">+ NUEVO USUARIO</button>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>NOMBRE DE USUARIO</th>
+                            <th>ROL / PERMISO</th>
+                            <th style="text-align: right;">ACCIONES</th>
+                        </tr>
+                    </thead>
+                    <tbody id="users-container">
+                        <!-- Los usuarios se cargarán aquí -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let MASTER_KEY = '';
+        const API_URL = '/api';
+
+        // Gestión de Login
+        document.getElementById('login-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const key = document.getElementById('master-key').value;
+            
+            try {
+                const res = await fetch(`${API_URL}/bots`, { headers: { 'x-api-key': key } });
+                if (res.ok) {
+                    MASTER_KEY = key;
+                    localStorage.setItem('admin_one_key', key);
+                    showDashboard();
+                } else {
+                    alert('Acceso Denegado: Master Key Incorrecta');
+                }
+            } catch (err) {
+                alert('Error al conectar con el servidor');
+            }
+        });
+
+        // Al cargar
+        window.onload = () => {
+            const saved = localStorage.getItem('admin_one_key');
+            if (saved) {
+                MASTER_KEY = saved;
+                showDashboard();
+            }
+        };
+
+        function showDashboard() {
+            document.getElementById('login-screen').style.opacity = '0';
+            setTimeout(() => {
+                document.getElementById('login-screen').style.display = 'none';
+                document.getElementById('main-app').style.display = 'block';
+                loadData();
+                setInterval(loadData, 5000);
+            }, 500);
+        }
+
+        function logout() {
+            localStorage.removeItem('admin_one_key');
+            location.reload();
+        }
+
+        async function loadData() {
+            try {
+                const [botRes, userRes] = await Promise.all([
+                    fetch(`${API_URL}/bots`, { headers: { 'x-api-key': MASTER_KEY } }),
+                    fetch(`${API_URL}/users`, { headers: { 'x-api-key': MASTER_KEY } })
+                ]);
+
+                const botData = await botRes.json();
+                const userData = await userRes.json();
+
+                if (botData.success) renderBots(botData.bots);
+                if (userData.success) renderUsers(userData.users);
+            } catch (err) {
+                console.error('Data Load Error:', err);
+            }
+        }
+
+        function renderBots(bots) {
+            const container = document.getElementById('bots-container');
+            let html = '';
+            let online = 0;
+            let totalRam = 0;
+
+            bots.forEach(bot => {
+                if (bot.status === 'online') online++;
+                totalRam += bot.memory;
+
+                const ramPercent = Math.min((bot.memory / (300 * 1024 * 1024)) * 100, 100);
+
+                html += `
+                    <div class="bot-card">
+                        <div class="bot-header">
+                            <h3 style="font-size: 1.5rem; font-weight: 900;">${bot.id}</h3>
+                            <span class="bot-status ${bot.status === 'online' ? 'status-online' : 'status-offline'}">
+                                ${bot.status}
+                            </span>
+                        </div>
+                        
+                        <div class="bot-metrics">
+                            <div class="metric">
+                                <div class="metric-label">MEMORIA (${(bot.memory / 1024 / 1024).toFixed(1)} MB)</div>
+                                <div class="metric-bar"><div class="metric-fill" style="width: ${ramPercent}%"></div></div>
+                            </div>
+                            <div class="metric">
+                                <div class="metric-label">PUERTO</div>
+                                <div style="font-weight: 900; font-size: 1.2rem;">${bot.port}</div>
+                            </div>
+                        </div>
+
+                        <div class="bot-actions">
+                            <button class="btn-action" onclick="botAction('${bot.id}', '${bot.status === 'online' ? 'stop' : 'start'}')">
+                                ${bot.status === 'online' ? 'DETENER' : 'ARRANCAR'}
+                            </button>
+                            ${bot.tunnelUrl ? `
+                                <button class="btn-action btn-tunnel" onclick="window.open('${bot.tunnelUrl}', '_blank')">TÚNEL</button>
+                            ` : ''}
+                        </div>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+            document.getElementById('stat-total-bots').innerText = bots.length;
+            document.getElementById('stat-online-bots').innerText = online;
+            document.getElementById('stat-total-ram').innerText = (totalRam / 1024 / 1024).toFixed(1) + ' MB';
+        }
+
+        function renderUsers(users) {
+            const container = document.getElementById('users-container');
+            container.innerHTML = users.map(user => `
+                <tr>
+                    <td style="font-weight: 700; font-size: 1.1rem;">${user.username}</td>
+                    <td><span class="role-badge">${user.role.toUpperCase()}</span></td>
+                    <td style="text-align: right;">
+                        <button class="btn-action" style="padding: 0.5rem 1rem; color: var(--danger);" onclick="deleteUser('${user.username}')">ELIMINAR</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        async function botAction(id, action) {
+            await fetch(`${API_URL}/bots/${id}/${action}`, {
+                method: 'POST',
+                headers: { 'x-api-key': MASTER_KEY }
+            });
+            loadData();
+        }
+
+        async function deleteUser(username) {
+            if (!confirm(`¿Borrar usuario ${username}?`)) return;
+            await fetch(`${API_URL}/users/${username}`, {
+                method: 'DELETE',
+                headers: { 'x-api-key': MASTER_KEY }
+            });
+            loadData();
+        }
+
+        function switchTab(tab) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelector(`[onclick="switchTab('${tab}')"]`).classList.add('active');
+            
+            document.getElementById('tab-bots').style.display = tab === 'bots' ? 'block' : 'none';
+            document.getElementById('tab-users').style.display = tab === 'users' ? 'block' : 'none';
+        }
+    </script>
+</body>
+</html>
