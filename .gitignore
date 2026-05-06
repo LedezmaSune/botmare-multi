@@ -16,6 +16,7 @@
 # WhatsApp Sessions & Data
 **/auth_info_baileys/
 **/storage/instances/
+**/storage/data/*.json
 **/*.db
 **/*.db-journal
 **/*.db-shm

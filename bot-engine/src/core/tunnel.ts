@@ -33,7 +33,7 @@ export class TunnelService extends EventEmitter {
                 // Command: cloudflared.exe tunnel --url http://localhost:PORT
                 const args = ['tunnel', '--url', `http://localhost:${port}`, '--protocol', 'http2'];
                 
-                this.tunnelProcess = spawn(bin, args);
+                this.tunnelProcess = spawn(bin, args, { windowsHide: true });
 
                 this.tunnelProcess.stdout?.on('data', (data) => {
                     const output = data.toString();

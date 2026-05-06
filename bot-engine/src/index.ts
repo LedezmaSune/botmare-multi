@@ -106,11 +106,15 @@ async function bootstrap() {
         console.log(`\n🚀 KITSUNE ENGINE (Portable) activo en: http://localhost:${PORT}`);
         
         try {
-            const tunnelUrl = await TunnelService.getInstance().start(Number(PORT));
-            if (tunnelUrl) {
-                console.log(`🌍 TUNEL: ${tunnelUrl}`);
-                // Save URL for Manager API visualization
-                fs.writeFileSync(SystemUtils.getStoragePath('tunnel.txt'), tunnelUrl);
+            if (process.env.DISABLE_TUNNEL !== 'true') {
+                const tunnelUrl = await TunnelService.getInstance().start(Number(PORT));
+                if (tunnelUrl) {
+                    console.log(`🌍 TUNEL: ${tunnelUrl}`);
+                    // Save URL for Manager API visualization
+                    fs.writeFileSync(SystemUtils.getStoragePath('tunnel.txt'), tunnelUrl);
+                }
+            } else {
+                console.log(`ℹ️ Tunel interno desactivado (Gestionado por el Manager).`);
             }
         } catch (e) {
             console.error("[Tunnel] Error starting tunnel:", e);
